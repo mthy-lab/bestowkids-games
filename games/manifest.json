@@ -1,0 +1,14 @@
+{
+  "portal_title": "BestowKids × 希學社 HALOWAVE｜互動學習遊戲館",
+  "games": [
+    {
+      "id": "p3-rhetoric-match",
+      "title": "小三中文：比喻 × 擬人快答大挑戰",
+      "brand": "halowave",
+      "grade": "小三",
+      "subject": "中文修辭",
+      "path": "games/p3-rhetoric-match/index.html",
+      "description": "8 道生活例句互動闖關，一秒分辨比喻句、擬人句同普通句，即時睇解說攞滿星！"
+    }
+  ]
+}

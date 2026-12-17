@@ -1,0 +1,30 @@
+name: 新增互動教學小遊戲需求
+description: 填寫年級、科目與玩法，派發畀 GitHub Copilot 開發單頁 HTML5 遊戲並自動部署到 GitHub Pages
+title: "[新遊戲] "
+labels: ["new-game"]
+body:
+  - type: dropdown
+    id: brand
+    attributes:
+      label: 所屬品牌
+      options:
+        - BestowKids（K1–K3 幼兒活潑風格）
+        - 希學社 HALOWAVE（P1–P6 小學清澈學院風格）
+    validations:
+      required: true
+
+  - type: input
+    id: title
+    attributes:
+      label: 遊戲名稱與年級科目
+      placeholder: 例如：K3 英文 Phonics 短元音配對小火車
+    validations:
+      required: true
+
+  - type: textarea
+    id: gameplay
+    attributes:
+      label: 玩法、題目數量與必考字詞／知識點
+      placeholder: 例如：8–10 題點選／配對闖關，即時鼓勵語音／星星獎勵，附錯題提示
+    validations:
+      required: true

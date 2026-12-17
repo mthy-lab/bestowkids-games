@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小三中文：比喻 × 擬人快答大挑戰</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, #E8F3FF 0%, #FFFDF8 100%);
+      color: #0C3362;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 36px;
+    }
+    .app { width: 100%; max-width: 640px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .back-link {
+      text-decoration: none;
+      color: #1E56A0;
+      background: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid #D0E3FA;
+    }
+    .score-pill {
+      background: #FFF2E0;
+      color: #D96B00;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+    .card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 28px rgba(12, 51, 98, 0.10);
+      border: 2px solid #D6E7FA;
+    }
+    .progress {
+      font-size: 14px;
+      color: #5A7696;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .sentence {
+      font-size: clamp(22px, 5vw, 28px);
+      line-height: 1.55;
+      font-weight: 700;
+      background: #F4F9FF;
+      border-left: 6px solid #F68B1F;
+      padding: 18px 18px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 520px) {
+      .options { grid-template-columns: repeat(3, 1fr); }
+    }
+    button.opt {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 16px 12px;
+      border-radius: 16px;
+      border: 3px solid #CFE2F8;
+      background: #FFFFFF;
+      color: #0C3362;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    button.opt:active { transform: scale(0.97); }
+    button.opt.correct { background: #E7F8EE; border-color: #2EAD6B; color: #197A48; }
+    button.opt.wrong { background: #FDECEC; border-color: #E55353; color: #B82A2A; }
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 17px;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #E7F8EE; color: #197A48; }
+    .feedback.bad { display: block; background: #FFF4E5; color: #9A4E00; }
+    .next-btn {
+      margin-top: 16px;
+      width: 100%;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      background: #0C3362;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: none;
+    }
+    .result { text-align: center; padding: 12px 4px; }
+    .result h2 { font-size: 28px; margin-bottom: 10px; }
+    .stars { font-size: 40px; letter-spacing: 6px; margin: 10px 0 14px; color: #F68B1F; }
+    .result p { font-size: 18px; color: #3B5B7E; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <a class="back-link" href="../../index.html">← 遊戲館</a>
+      <span class="score-pill" id="score-pill">得分：0 / 8</span>
+    </div>
+    <section class="card" id="stage"></section>
+  </div>
+  <script>
+    const QUESTIONS = [
+      { s: "維多利亞港兩岸的燈火猶如一片閃爍的星海。", ans: "比喻句", tip: "用「猶如」把「燈火」比作「星海」，有本體、喻詞和喻體，是明喻句！" },
+      { s: "嫩綠的小竹筍探出頭，好奇地打量外面的世界。", ans: "擬人句", tip: "賦予小竹筍「探出頭、打量」等人的動作，所以是擬人句！" },
+      { s: "清澈的城門水塘水面，成了映照白雲的天然畫布。", ans: "比喻句", tip: "用「成了」把「水面」說成「天然畫布」，這是暗喻句！" },
+      { s: "小狗在草地上來回奔跑，開心地汪汪吠叫。", ans: "普通句", tip: "奔跑和吠叫都是小狗原本的動物本能，不算擬人，也沒有比喻。" },
+      { s: "微風悄悄鑽進電車車窗，輕輕撫摸浩軒的臉龐。", ans: "擬人句", tip: "微風會「悄悄鑽進」和「撫摸」，把它當作人來寫，是擬人句！" },
+      { s: "遠處的獅子山彷彿一位守護香港的勇士。", ans: "比喻句", tip: "用「彷彿」把「獅子山」比作「勇士」，屬於比喻句！" },
+      { s: "害羞的含羞草被輕輕一碰，急忙合起了葉片。", ans: "擬人句", tip: "「害羞」和「急忙」賦予植物人的情感與神態，是擬人句！" },
+      { s: "星期日清晨，陳老師帶同學到香港公園寫生。", ans: "普通句", tip: "這句直接記述人物和事件，沒有運用比喻或擬人修辭。" }
+    ];
+    const CHOICES = ["比喻句", "擬人句", "普通句"];
+    let idx = 0, score = 0, locked = false;
+
+    function render() {
+      const stage = document.getElementById("stage");
+      document.getElementById("score-pill").textContent = `得分：${score} / ${QUESTIONS.length}`;
+      if (idx >= QUESTIONS.length) {
+        const starCount = score >= 7 ? 3 : (score >= 5 ? 2 : 1);
+        stage.innerHTML = `
+          <div class="result">
+            <h2>闖關完成！</h2>
+            <div class="stars">${"★".repeat(starCount)}${"☆".repeat(3 - starCount)}</div>
+            <p>你答對了 ${score} / ${QUESTIONS.length} 題，比喻同擬人愈來愈熟手喇！</p>
+            <button class="next-btn" style="display:block" onclick="restart()">再挑戰一次 ↻</button>
+          </div>`;
+        return;
+      }
+      locked = false;
+      const q = QUESTIONS[idx];
+      stage.innerHTML = `
+        <div class="progress">第 ${idx + 1} 題／共 ${QUESTIONS.length} 題（點選正確修辭類別）</div>
+        <div class="sentence">${q.s}</div>
+        <div class="options" id="opts"></div>
+        <div class="feedback" id="fb"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQ()">${idx === QUESTIONS.length - 1 ? "睇總成績 →" : "下一題 →"}</button>
+      `;
+      const optsEl = document.getElementById("opts");
+      CHOICES.forEach(choice => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = choice;
+        b.onclick = () => pick(choice, b);
+        optsEl.appendChild(b);
+      });
+    }
+
+    function pick(choice, btn) {
+      if (locked) return;
+      locked = true;
+      const q = QUESTIONS[idx];
+      const fb = document.getElementById("fb");
+      const allBtns = document.querySelectorAll("button.opt");
+      allBtns.forEach(b => {
+        if (b.textContent === q.ans) b.classList.add("correct");
+      });
+      if (choice === q.ans) {
+        score++;
+        fb.className = "feedback ok";
+        fb.textContent = "答啱喇！✓ " + q.tip;
+      } else {
+        btn.classList.add("wrong");
+        fb.className = "feedback bad";
+        fb.textContent = `正確答案係「${q.ans}」。` + q.tip;
+      }
+      document.getElementById("score-pill").textContent = `得分：${score} / ${QUESTIONS.length}`;
+      document.getElementById("next-btn").style.display = "block";
+    }
+
+    function nextQ() { idx++; render(); }
+    function restart() { idx = 0; score = 0; render(); }
+    render();
+  </script>
+</body>
+</html>
