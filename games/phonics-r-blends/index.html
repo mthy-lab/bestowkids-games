@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BestowKids Phonics：R-blends 拼讀大冒險</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --cream: #FFF9F0;
+      --yellow: #FBB900;
+      --blue: #3FC1D3;
+      --pink: #F1397F;
+      --green: #8CC63F;
+      --ink: #115B69;
+    }
+    body {
+      min-height: 100vh;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--cream), #E9FBFC);
+      font-family: "Century Gothic", "Trebuchet MS", sans-serif;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+    .app { width: min(100%, 760px); }
+    .topbar, .top-actions, .round-row, .prompt-row, .feedback-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar { margin-bottom: 10px; }
+    .back, .pill, .icon-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #D5ECEB;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .pill { background: #FFF1C9; border-color: #FCE19A; }
+    .icon-button { min-width: 48px; }
+    .card {
+      border: 3px solid #D5ECEB;
+      border-radius: 24px;
+      padding: clamp(16px, 4vw, 26px);
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(17, 91, 105, .10);
+    }
+    h1 { font-size: clamp(22px, 5vw, 32px); text-align: center; margin-bottom: 4px; }
+    .subtitle { text-align: center; font-size: 15px; margin-bottom: 14px; color: #387985; }
+    .round-row { margin-bottom: 12px; font-size: 15px; font-weight: 700; }
+    .progress-track { height: 12px; flex: 1; background: #E8F4F2; border-radius: 99px; overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; background: var(--green); border-radius: inherit; transition: width .25s ease; }
+    .prompt {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 18px;
+      text-align: center;
+      background: var(--cream);
+      border: 2px solid #FCE6B2;
+    }
+    .picture { font-family: sans-serif; font-size: clamp(52px, 12vw, 76px); line-height: 1.1; }
+    .meaning { margin: 2px 0 4px; color: #387985; font-family: "PingFang HK", "Noto Sans TC", sans-serif; font-size: clamp(16px, 4vw, 20px); font-weight: 700; }
+    .word { margin: 4px 0; font-size: clamp(40px, 11vw, 66px); font-weight: 800; letter-spacing: .06em; color: var(--ink); }
+    .word .blend-highlight { color: var(--pink); }
+    .word .blank { color: #B5C9C8; }
+    .word.reveal { animation: join .35s ease-out; color: #388E28; }
+    @keyframes join { from { transform: scale(.8); } to { transform: scale(1); } }
+    .listen { min-height: 50px; border: 0; border-radius: 14px; padding: 10px 18px; background: var(--blue); color: #073F49; font-weight: 800; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .choice {
+      min-height: 68px;
+      border: 3px solid #CDE8E7;
+      border-radius: 17px;
+      background: #F8FEFD;
+      font-size: clamp(25px, 7vw, 34px);
+      font-weight: 800;
+      transition: transform .12s, background .15s;
+    }
+    .choice:active { transform: scale(.96); }
+    .choice:disabled { opacity: .62; cursor: default; }
+    .choice.correct { background: #E8F6D6; border-color: var(--green); }
+    .feedback {
+      display: none;
+      min-height: 48px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #FFF1C9;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+    .feedback.show { display: block; }
+    .feedback.good { background: #E8F6D6; }
+    .feedback-row { margin-top: 12px; }
+    .next, .restart {
+      min-height: 54px;
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--pink);
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .next { display: none; width: 100%; }
+    .next.show { display: block; }
+    .review { margin-top: 12px; padding: 14px; border-radius: 18px; background: #F0FAF8; }
+    .review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .review h2 { font-size: 18px; }
+    .review-toggle {
+      min-height: 48px;
+      border: 2px solid #B9DEDC;
+      border-radius: 13px;
+      padding: 8px 12px;
+      background: #fff;
+      font-weight: 700;
+    }
+    .blend-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .blend-list[hidden] { display: none; }
+    .blend-card {
+      min-height: 66px;
+      border: 2px solid #CDE8E7;
+      border-radius: 13px;
+      background: white;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .blend-card.active { background: #FFF1C9; border-color: var(--yellow); }
+    .examples { min-height: 26px; padding-top: 8px; font-weight: 700; text-align: center; }
+    .result { text-align: center; }
+    .result h2 { font-size: clamp(26px, 6vw, 36px); margin: 4px 0 8px; }
+    .stars { color: var(--yellow); font-size: clamp(48px, 12vw, 68px); letter-spacing: 5px; }
+    .result p { margin: 8px 0 14px; font-size: 18px; }
+    .mistakes { margin: 14px 0; padding: 12px; border-radius: 15px; background: #FFF9F0; text-align: left; }
+    .mistakes h3 { margin-bottom: 6px; }
+    .mistakes li { margin: 4px 0 4px 22px; line-height: 1.4; }
+    .result-actions { display: grid; gap: 10px; }
+    .result-actions a { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; border: 2px solid #D5ECEB; border-radius: 15px; background: white; color: var(--ink); font-weight: 800; text-decoration: none; }
+    @media (max-width: 380px) {
+      body { padding: 8px; }
+      .card { padding: 14px; }
+      .blend-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .blend-card { min-height: 58px; }
+      .topbar { gap: 6px; }
+      .back, .pill, .icon-button { padding: 7px 10px; font-size: 14px; }
+    }
+    @media (max-height: 820px) and (min-width: 600px) {
+      body { padding: 4px 10px; }
+      .topbar { margin-bottom: 4px; }
+      .back, .pill, .icon-button { min-height: 42px; }
+      .card { padding: 10px 18px; }
+      h1 { font-size: 24px; }
+      .subtitle { margin-bottom: 6px; }
+      .round-row { margin-bottom: 6px; }
+      .prompt { margin: 6px 0; padding: 6px; }
+      .picture { font-size: 52px; }
+      .meaning { margin: 0 0 2px; font-size: 16px; }
+      .word { margin: 1px 0; font-size: 42px; }
+      .listen { min-height: 42px; padding: 6px 14px; }
+      .choices { gap: 8px; margin-top: 6px; }
+      .choice { min-height: 58px; }
+      .feedback { min-height: 40px; margin-top: 6px; padding: 6px 10px; }
+      .next, .restart { min-height: 46px; padding: 8px 16px; }
+      .review { margin-top: 6px; padding: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <a class="back" href="../../index.html">← 遊戲館</a>
+      <div class="top-actions">
+        <span class="pill" id="score">⭐ 首次答啱 0 / 10</span>
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="關閉音效">🔊</button>
+      </div>
+    </div>
+    <section class="card" id="stage" aria-live="polite"></section>
+  </main>
+  <script>
+    const WORDS = [
+      { blend: "br", word: "brim", emoji: "🧢", zh: "帽邊" },
+      { blend: "br", word: "brush", emoji: "🖌️", zh: "刷子" },
+      { blend: "br", word: "brick", emoji: "🧱", zh: "磚塊" },
+      { blend: "br", word: "bread", emoji: "🍞", zh: "麵包" },
+      { blend: "cr", word: "crab", emoji: "🦀", zh: "螃蟹" },
+      { blend: "cr", word: "crib", emoji: "🛏️", zh: "嬰兒床" },
+      { blend: "cr", word: "crown", emoji: "👑", zh: "皇冠" },
+      { blend: "dr", word: "drum", emoji: "🥁", zh: "鼓" },
+      { blend: "dr", word: "drop", emoji: "💧", zh: "水滴" },
+      { blend: "dr", word: "dress", emoji: "👗", zh: "連身裙" },
+      { blend: "fr", word: "frog", emoji: "🐸", zh: "青蛙" },
+      { blend: "fr", word: "fruit", emoji: "🍎", zh: "水果" },
+      { blend: "gr", word: "grin", emoji: "😁", zh: "露齒笑" },
+      { blend: "gr", word: "grass", emoji: "🌱", zh: "小草" },
+      { blend: "gr", word: "green", emoji: "🟢", zh: "綠色" },
+      { blend: "pr", word: "pram", emoji: "👶", zh: "嬰兒車" },
+      { blend: "pr", word: "prize", emoji: "🏆", zh: "獎盃" },
+      { blend: "tr", word: "tram", emoji: "🚃", zh: "電車" },
+      { blend: "tr", word: "truck", emoji: "🚚", zh: "貨車" },
+      { blend: "tr", word: "tree", emoji: "🌳", zh: "大樹" }
+    ];
+    const BLENDS = ["br", "cr", "dr", "fr", "gr", "pr", "tr"];
+    const EXAMPLES = {
+      br: ["brim", "brush", "brick", "bread"],
+      cr: ["crab", "crib", "crown"],
+      dr: ["drum", "drop", "dress"],
+      fr: ["frog", "fruit"],
+      gr: ["grin", "grass", "green"],
+      pr: ["pram", "prize"],
+      tr: ["tram", "truck", "tree"]
+    };
+    let questions = [];
+    let index = 0;
+    let score = 0;
+    let answered = false;
+    let hadMistake = false;
+    let muted = false;
+    let audioContext;
+    const missed = new Map();
+
+    function shuffled(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function makeRound() {
+      const required = BLENDS.map(blend => shuffled(WORDS.filter(item => item.blend === blend))[0]);
+      const remaining = WORDS.filter(item => !required.includes(item));
+      questions = shuffled([...required, ...shuffled(remaining).slice(0, 3)]);
+    }
+
+    function speak(text) {
+      try {
+        if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-GB";
+        const voices = window.speechSynthesis.getVoices();
+        const britishVoice = voices.find(voice => voice.lang.toLowerCase() === "en-gb");
+        if (britishVoice) utterance.voice = britishVoice;
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {}
+    }
+
+    function playChord() {
+      if (muted) return;
+      try {
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextType) return;
+        audioContext = audioContext || new AudioContextType();
+        if (audioContext.state === "suspended") audioContext.resume();
+        [523.25, 659.25, 783.99].forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.12, audioContext.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.45);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(audioContext.currentTime + index * 0.03);
+          oscillator.stop(audioContext.currentTime + 0.48);
+        });
+      } catch (_) {}
+    }
+
+    function render() {
+      const stage = document.getElementById("stage");
+      document.getElementById("score").textContent = `⭐ 首次答啱 ${score} / 10`;
+      if (index >= questions.length) {
+        renderResult(stage);
+        return;
+      }
+      answered = false;
+      hadMistake = false;
+      const question = questions[index];
+      const options = shuffled([question.blend, ...shuffled(BLENDS.filter(blend => blend !== question.blend)).slice(0, 3)]);
+      stage.innerHTML = `
+        <h1>R-blends 拼讀大冒險</h1>
+        <p class="subtitle">拼出開頭兩個音，砌成完整單字！</p>
+        <div class="round-row">
+          <span>第 ${index + 1} / 10 關</span>
+          <div class="progress-track" aria-label="闖關進度"><div class="progress-fill" style="width:${index * 10}%"></div></div>
+        </div>
+        <div class="prompt">
+          <div class="picture" aria-label="提示圖片">${question.emoji}</div>
+          <div class="meaning">${question.zh}</div>
+          <div class="word" id="word"><span class="blank">__</span>${question.word.slice(2)}</div>
+          <button class="listen" id="listen" type="button">🔊 聽讀音</button>
+        </div>
+        <div class="choices" id="choices" aria-label="選擇開頭聲母組合"></div>
+        <div class="feedback" id="feedback" role="status"></div>
+        <button class="next" id="next" type="button">${index === 9 ? "睇通關獎勵 →" : "下一關 →"}</button>
+        <section class="review">
+          <div class="review-head">
+            <h2>R-blends 溫習卡</h2>
+            <button class="review-toggle" id="review-toggle" type="button" aria-expanded="false">重溫 7 組</button>
+          </div>
+          <div class="blend-list" id="blend-list" hidden></div>
+          <div class="examples" id="examples" aria-live="polite">按一張卡片，聽聽例字讀音！</div>
+        </section>`;
+      const choices = document.getElementById("choices");
+      options.forEach(blend => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.type = "button";
+        button.textContent = blend;
+        button.addEventListener("click", () => choose(blend, button));
+        choices.appendChild(button);
+      });
+      document.getElementById("listen").addEventListener("click", () => speak(question.word));
+      document.getElementById("next").addEventListener("click", () => {
+        index++;
+        render();
+      });
+      const toggle = document.getElementById("review-toggle");
+      const list = document.getElementById("blend-list");
+      toggle.addEventListener("click", () => {
+        list.hidden = !list.hidden;
+        toggle.setAttribute("aria-expanded", String(!list.hidden));
+      });
+      BLENDS.forEach(blend => {
+        const button = document.createElement("button");
+        button.className = "blend-card";
+        button.type = "button";
+        button.textContent = blend;
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".blend-card").forEach(card => card.classList.remove("active"));
+          button.classList.add("active");
+          document.getElementById("examples").textContent = `${blend}: ${EXAMPLES[blend].join(" · ")}`;
+          speak(EXAMPLES[blend][0]);
+        });
+        list.appendChild(button);
+      });
+    }
+
+    function choose(blend, button) {
+      if (answered) return;
+      const question = questions[index];
+      const feedback = document.getElementById("feedback");
+      if (blend !== question.blend) {
+        hadMistake = true;
+        missed.set(question.word, question);
+        feedback.className = "feedback show";
+        feedback.textContent = "再試一次，聽清楚開頭兩個音呀！";
+        button.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: 180 });
+        try { if (navigator.vibrate) navigator.vibrate(45); } catch (_) {}
+        return;
+      }
+      answered = true;
+      if (!hadMistake) score++;
+      document.getElementById("score").textContent = `⭐ 首次答啱 ${score} / 10`;
+      document.querySelectorAll(".choice").forEach(choice => { choice.disabled = true; });
+      button.classList.add("correct");
+      document.getElementById("word").innerHTML = `<span class="blend-highlight">${question.blend}</span>${question.word.slice(2)}`;
+      document.getElementById("word").classList.add("reveal");
+      feedback.className = "feedback show good";
+      feedback.textContent = `好叻呀！${question.blend} + ${question.word.slice(2)} = ${question.word}！`;
+      document.getElementById("next").classList.add("show");
+      playChord();
+      if (!muted) window.setTimeout(() => { if (!muted) speak(question.word); }, 180);
+    }
+
+    function renderResult(stage) {
+      const stars = score >= 9 ? 3 : score >= 6 ? 2 : 1;
+      const missedItems = [...missed.values()];
+      stage.innerHTML = `
+        <div class="result">
+          <h1>BestowKids Phonics</h1>
+          <h2>闖關完成！</h2>
+          <div class="stars" aria-label="${stars} 顆星">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+          <p>一次答啱 ${score} / 10 關，好叻呀！</p>
+          <div class="mistakes">
+            <h3>錯題溫習</h3>
+            ${missedItems.length
+              ? `<ul>${missedItems.map(item => `<li>${item.emoji} ${item.blend} + ${item.word.slice(2)} = <strong>${item.word}</strong></li>`).join("")}</ul>`
+              : "<p>全部一次答啱，真係好犀利！</p>"}
+          </div>
+          <div class="result-actions">
+            <button class="restart" id="restart" type="button">再玩一次 ↻</button>
+            <a href="../../index.html">← 遊戲館</a>
+          </div>
+        </div>`;
+      document.getElementById("restart").addEventListener("click", restart);
+    }
+
+    function restart() {
+      index = 0;
+      score = 0;
+      missed.clear();
+      makeRound();
+      render();
+    }
+
+    document.getElementById("sound-toggle").addEventListener("click", event => {
+      muted = !muted;
+      event.currentTarget.textContent = muted ? "🔇" : "🔊";
+      event.currentTarget.setAttribute("aria-label", muted ? "開啟音效" : "關閉音效");
+    });
+    makeRound();
+    render();
+  </script>
+</body>
+</html>

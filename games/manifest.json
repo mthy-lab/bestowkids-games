@@ -9,6 +9,15 @@
       "subject": "中文修辭",
       "path": "games/p3-rhetoric-match/index.html",
       "description": "8 道生活例句互動闖關，一秒分辨比喻句、擬人句同普通句，即時睇解說攞滿星！"
+    },
+    {
+      "id": "phonics-r-blends",
+      "title": "BestowKids Phonics：R-blends 拼讀大冒險",
+      "brand": "bestowkids",
+      "grade": "K3–P1",
+      "subject": "英文拼音 Phonics",
+      "path": "games/phonics-r-blends/index.html",
+      "description": "10 關互動拼讀闖關！聽音＋揀選 br、cr、dr、fr、gr、pr、tr 聲母組合，邊玩邊掌握 R-blends 發音！"
     }
   ]
 }
