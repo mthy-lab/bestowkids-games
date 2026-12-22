@@ -215,6 +215,7 @@
       pr: ["pram", "prize"],
       tr: ["tram", "truck", "tree"]
     };
+    const PRAISES = ["brilliant", "super", "wonderful", "great", "amazing", "hooray", "bravo"];
     let questions = [];
     let index = 0;
     let score = 0;
@@ -222,6 +223,8 @@
     let hadMistake = false;
     let muted = false;
     let audioContext;
+    let activeAudio = null;
+    let playToken = 0;
     const missed = new Map();
 
     function shuffled(items) {
@@ -234,7 +237,16 @@
       questions = shuffled([...required, ...shuffled(remaining).slice(0, 3)]);
     }
 
-    function speak(text) {
+    function stopAudio() {
+      playToken++;
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+        activeAudio = null;
+      }
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+    }
+
+    function speakFallback(text) {
       try {
         if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) return;
         window.speechSynthesis.cancel();
@@ -245,6 +257,55 @@
         if (britishVoice) utterance.voice = britishVoice;
         window.speechSynthesis.speak(utterance);
       } catch (_) {}
+    }
+
+    function playClip(src, fallbackText, token) {
+      return new Promise(resolve => {
+        if (token !== playToken) return resolve();
+        const audio = new Audio(src);
+        activeAudio = audio;
+        const done = () => {
+          if (activeAudio === audio) activeAudio = null;
+          resolve();
+        };
+        audio.addEventListener("ended", done, { once: true });
+        audio.addEventListener("error", () => {
+          if (fallbackText && token === playToken) speakFallback(fallbackText);
+          done();
+        }, { once: true });
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            if (fallbackText && token === playToken) speakFallback(fallbackText);
+            done();
+          });
+        }
+      });
+    }
+
+    async function playSequence(steps) {
+      stopAudio();
+      const token = playToken;
+      for (let i = 0; i < steps.length; i++) {
+        if (token !== playToken) return;
+        const step = steps[i];
+        if (step.delayMs) {
+          await new Promise(r => window.setTimeout(r, step.delayMs));
+          if (token !== playToken) return;
+        }
+        await playClip(step.src, step.fallback, token);
+      }
+    }
+
+    function speakWord(word) {
+      playSequence([{ src: `audio/word_${word}.m4a`, fallback: word }]);
+    }
+
+    function speakBlendPair(blend, word) {
+      playSequence([
+        { src: `audio/blend_${blend}.m4a`, fallback: "" },
+        { src: `audio/word_${word}.m4a`, fallback: word, delayMs: 160 }
+      ]);
     }
 
     function playChord() {
@@ -314,8 +375,9 @@
         button.addEventListener("click", () => choose(blend, button));
         choices.appendChild(button);
       });
-      document.getElementById("listen").addEventListener("click", () => speak(question.word));
+      document.getElementById("listen").addEventListener("click", () => speakWord(question.word));
       document.getElementById("next").addEventListener("click", () => {
+        stopAudio();
         index++;
         render();
       });
@@ -334,7 +396,7 @@
           document.querySelectorAll(".blend-card").forEach(card => card.classList.remove("active"));
           button.classList.add("active");
           document.getElementById("examples").textContent = `${blend}: ${EXAMPLES[blend].join(" · ")}`;
-          speak(EXAMPLES[blend][0]);
+          speakBlendPair(blend, EXAMPLES[blend][0]);
         });
         list.appendChild(button);
       });
@@ -364,7 +426,14 @@
       feedback.textContent = `好叻呀！${question.blend} + ${question.word.slice(2)} = ${question.word}！`;
       document.getElementById("next").classList.add("show");
       playChord();
-      if (!muted) window.setTimeout(() => { if (!muted) speak(question.word); }, 180);
+      if (!muted) {
+        const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+        playSequence([
+          { src: `audio/blend_${question.blend}.m4a`, fallback: "", delayMs: 140 },
+          { src: `audio/word_${question.word}.m4a`, fallback: question.word, delayMs: 120 },
+          { src: `audio/praise_${praise}.m4a`, fallback: "", delayMs: 160 }
+        ]);
+      }
     }
 
     function renderResult(stage) {
@@ -388,9 +457,11 @@
           </div>
         </div>`;
       document.getElementById("restart").addEventListener("click", restart);
+      if (!muted) playSequence([{ src: "audio/praise_hooray.m4a", fallback: "", delayMs: 180 }]);
     }
 
     function restart() {
+      stopAudio();
       index = 0;
       score = 0;
       missed.clear();
@@ -400,6 +471,7 @@
 
     document.getElementById("sound-toggle").addEventListener("click", event => {
       muted = !muted;
+      if (muted) stopAudio();
       event.currentTarget.textContent = muted ? "🔇" : "🔊";
       event.currentTarget.setAttribute("aria-label", muted ? "開啟音效" : "關閉音效");
     });
